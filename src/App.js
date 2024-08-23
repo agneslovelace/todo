@@ -1,6 +1,7 @@
 import "./App.css";
 import { useState, useEffect } from "react";
 import TodoItem from "./components/TodoItem";
+import DoneTodoItem from "./components/DoneTodoItem";
 
 function App() {
   const [newTodo, setNewTodo] = useState("");
@@ -37,7 +38,11 @@ function App() {
   const markAsDone = (index) => {
     const todo = todos[index];
     setTodos((curr) => curr.filter((_, i) => i !== index));
-    setDoneTodos((curr) => [...curr, todo]);
+    const doneTodo = {
+      name: todo,
+      dateCompleted: new Date(),
+    };
+    setDoneTodos((curr) => [...curr, doneTodo]);
   };
   const remove = (index) => {
     setTodos((curr) => curr.filter((_, i) => i !== index));
@@ -75,13 +80,12 @@ function App() {
           />
         );
       })}
-      <p>Completed</p>
+      {doneTodos.length > 0 && <p>Completed</p>}
       {doneTodos.map((todo, index) => {
         return (
-          <TodoItem
+          <DoneTodoItem
             key={index}
-            name={todo}
-            markAsDoneHandler={() => {}}
+            todo={todo}
             removeHandler={() => removeCompleted(index)}
           />
         );
