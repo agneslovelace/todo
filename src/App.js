@@ -1,7 +1,7 @@
 import "./App.css";
 import { useState, useEffect } from "react";
 import TodoItem from "./components/TodoItem";
-import DoneTodoItem from "./components/DoneTodoItem";
+import GroupedItems from "./components/GroupedItems";
 
 function App() {
   const [newTodo, setNewTodo] = useState("");
@@ -9,26 +9,25 @@ function App() {
   const [doneTodos, setDoneTodos] = useState([]);
 
   useEffect(() => {
-    // Загрузка данных из Local Storage при загрузке компонента
     const savedTodos = JSON.parse(localStorage.getItem("todos"));
     const savedDoneTodos = JSON.parse(localStorage.getItem("doneTodos"));
     if (savedTodos) {
-      console.log("Загруженные todos:", savedTodos);
+      // console.log("Загруженные todos:", savedTodos);
       setTodos(savedTodos);
     }
     if (savedDoneTodos) {
-      console.log("Загруженные doneTodos:", savedDoneTodos);
+      // console.log("Загруженные doneTodos:", savedDoneTodos);
       setDoneTodos(savedDoneTodos);
     }
   }, []);
 
   useEffect(() => {
-    console.log("Сохранение todos:", todos);
+    // console.log("Сохранение todos:", todos);
     localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos]);
 
   useEffect(() => {
-    console.log("Сохранение doneTodos:", doneTodos);
+    // console.log("Сохранение doneTodos:", doneTodos);
     localStorage.setItem("doneTodos", JSON.stringify(doneTodos));
   }, [doneTodos]);
 
@@ -40,7 +39,7 @@ function App() {
     setTodos((curr) => curr.filter((_, i) => i !== index));
     const doneTodo = {
       name: todo,
-      dateCompleted: new Date(),
+      dateCompleted: formatDate(new Date()),
     };
     setDoneTodos((curr) => [...curr, doneTodo]);
   };
@@ -53,7 +52,32 @@ function App() {
   const removeAllCompleted = () => {
     setDoneTodos([]);
   };
-  // console.log("todos " + todos);
+
+  const groupByDate = (items) => {
+    return items.reduce((groups, item) => {
+      const date = item.dateCompleted;
+      if (!groups[date]) {
+        groups[date] = [];
+      }
+      groups[date].push(item);
+      return groups;
+    }, {});
+  };
+  const formatDate = (date) => {
+    const d = new Date(date);
+    let month = "" + (d.getMonth() + 1);
+    let day = "" + d.getDate();
+    const year = d.getFullYear();
+
+    if (month.length < 2) month = "0" + month;
+    if (day.length < 2) day = "0" + day;
+
+    return [year, month, day].join("-");
+  };
+
+  const groupedItems = groupByDate(doneTodos);
+
+  console.log("groupedItems " + groupedItems);
   // console.log("doneTodos " + doneTodos);
   return (
     <div className="App">
@@ -81,15 +105,10 @@ function App() {
         );
       })}
       {doneTodos.length > 0 && <p>Completed</p>}
-      {doneTodos.map((todo, index) => {
-        return (
-          <DoneTodoItem
-            key={index}
-            todo={todo}
-            removeHandler={() => removeCompleted(index)}
-          />
-        );
-      })}
+      <GroupedItems
+        groupedItems={groupedItems}
+        removeHandler={removeCompleted}
+      />
       <br />
       {doneTodos.length > 0 && (
         <button onClick={removeAllCompleted}>Удалить все выполненные</button>
