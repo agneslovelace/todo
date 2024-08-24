@@ -1,22 +1,18 @@
 import "./App.css";
-import { useState, useEffect } from "react";
-import TodoItem from "./components/TodoItem";
-import GroupedItems from "./components/GroupedItems";
+import { useState, useEffect, useCallback } from "react";
+import TodoForm from "./components/TodoForm";
+import TodoList from "./components/TodoList";
+import CompletedTodos from "./components/CompletedTodos";
 
 function App() {
-  const [newTodo, setNewTodo] = useState("");
   const [todos, setTodos] = useState([]);
   const [doneTodos, setDoneTodos] = useState([]);
 
   useEffect(() => {
-    const savedTodos = JSON.parse(localStorage.getItem("todos"));
-    const savedDoneTodos = JSON.parse(localStorage.getItem("doneTodos"));
-    if (savedTodos) {
-      setTodos(savedTodos);
-    }
-    if (savedDoneTodos) {
-      setDoneTodos(savedDoneTodos);
-    }
+    const savedTodos = JSON.parse(localStorage.getItem("todos")) || [];
+    const savedDoneTodos = JSON.parse(localStorage.getItem("doneTodos")) || [];
+    setTodos(savedTodos);
+    setDoneTodos(savedDoneTodos);
   }, []);
 
   useEffect(() => {
@@ -27,94 +23,50 @@ function App() {
     localStorage.setItem("doneTodos", JSON.stringify(doneTodos));
   }, [doneTodos]);
 
-  const addTodo = () => {
+  const addTodo = useCallback((newTodo) => {
     setTodos((curr) => [...curr, newTodo]);
-  };
-  const markAsDone = (index) => {
-    const todo = todos[index];
-    setTodos((curr) => curr.filter((_, i) => i !== index));
-    const doneTodo = {
-      name: todo,
-      dateCompleted: formatDate(new Date()),
-    };
-    setDoneTodos((curr) => [...curr, doneTodo]);
-  };
-  const remove = (index) => {
-    setTodos((curr) => curr.filter((_, i) => i !== index));
-  };
-  const removeCompleted = (index) => {
-    setDoneTodos((curr) => curr.filter((_, i) => i !== index));
-  };
-  const removeAllCompleted = () => {
+  }, []);
+
+  const markAsDone = useCallback((index) => {
+    const [todo] = todos.splice(index, 1);
+    setTodos([...todos]);
+    setDoneTodos((curr) => [
+      ...curr,
+      { name: todo, dateCompleted: formatDate(new Date()) },
+    ]);
+  }, [todos]);
+
+  const removeTodo = useCallback((index, isCompleted = false) => {
+    if (isCompleted) {
+      setDoneTodos((curr) => curr.filter((_, i) => i !== index));
+    } else {
+      setTodos((curr) => curr.filter((_, i) => i !== index));
+    }
+  }, []);
+
+  const removeAllCompleted = useCallback(() => {
     setDoneTodos([]);
-  };
+  }, []);
 
-  const groupByDate = (items) => {
-    return items.reduce((groups, item) => {
-      const date = item.dateCompleted;
-      if (!groups[date]) {
-        groups[date] = [];
-      }
-      groups[date].push(item);
-      return groups;
-    }, {});
-  };
-  const formatDate = (date) => {
+  const formatDate = useCallback((date) => {
     const d = new Date(date);
-    let month = "" + (d.getMonth() + 1);
-    let day = "" + d.getDate();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
     const year = d.getFullYear();
-
-    if (month.length < 2) month = "0" + month;
-    if (day.length < 2) day = "0" + day;
-
-    return [year, month, day].join("-");
-  };
-
-  const groupedItems = groupByDate(doneTodos);
+    return `${year}-${month}-${day}`;
+  }, []);
 
   return (
     <>
       <h1>To-Do List</h1>
       <div className="App">
-        <div className="form">
-          <input
-            type="text"
-            value={newTodo}
-            onChange={(e) => setNewTodo(e.target.value)}
-            placeholder="Add a todo"
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                addTodo(e.target.value);
-                setNewTodo("");
-              }
-            }}
-          />
-          <button className="add" onClick={addTodo}>
-            Add
-          </button>
-        </div>
-        {todos.map((todo, index) => {
-          return (
-            <TodoItem
-              key={index}
-              name={todo}
-              markAsDoneHandler={() => markAsDone(index)}
-              removeHandler={() => remove(index)}
-            />
-          );
-        })}
-        {doneTodos.length > 0 && <h2>Completed</h2>}
-        <GroupedItems
-          groupedItems={groupedItems}
-          removeHandler={removeCompleted}
+        <TodoForm addTodo={addTodo} />
+        <TodoList todos={todos} markAsDone={markAsDone} removeTodo={removeTodo} />
+        <CompletedTodos
+          doneTodos={doneTodos}
+          removeCompleted={(index) => removeTodo(index, true)}
+          removeAllCompleted={removeAllCompleted}
         />
-        <br />
-        {doneTodos.length > 0 && (
-          <button className="remove-all" onClick={removeAllCompleted}>
-            Удалить все выполненные
-          </button>
-        )}
       </div>
     </>
   );
