@@ -1,40 +1,98 @@
 .App {
-  text-align: center;
-  width: 500px;
+  max-width: 800px;
   margin: 0 auto;
-}
-/* 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-} */
+/* Header */
+h1 {
+  text-align: center;
+  font-size: 2.5em;
+  margin-bottom: 20px;
+  color: #4a90e2;
+}
 
-/* .App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+h2 {
+  text-align: center;
+  font-size: 2.1em;
+  margin-bottom: 20px;
+  color: #4a90e2;
+}
+
+.form {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-} */
-
-.App-link {
-  color: #61dafb;
+  justify-items: center;
+  margin-bottom: 20px;
+}
+/* Input Field */
+input[type="text"] {
+  padding: 10px;
+  flex-grow: 1;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1em;
 }
 
-/* @keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-} */
+button.add {
+  width: 80px;
+  padding: 10px;
+  background-color: #4a90e2;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1em;
+  margin-left: 10px;
+}
+
+button.add:hover {
+  background-color: #357abd;
+}
+
+button.remove-all {
+  padding: 10px;
+  background-color: #656f7a;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1em;
+  margin-left: 10px;
+}
+
+button.remove-all:hover {
+  background-color: #505b66;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.todo-item:last-child {
+  border-bottom: none;
+}
+.todo-item span {
+  flex-grow: 1;
+}
+.todo-item.completed span {
+  flex-grow: 1;
+  text-decoration: line-through;
+  color: #999;
+}
+
+.todo-item a {
+  color: #999;
+  cursor: pointer;
+  font-size: 1.2em;
+}
+
+.todo-item a:hover {
+  color: #e74c3c;
+}

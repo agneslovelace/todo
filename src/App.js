@@ -12,22 +12,18 @@ function App() {
     const savedTodos = JSON.parse(localStorage.getItem("todos"));
     const savedDoneTodos = JSON.parse(localStorage.getItem("doneTodos"));
     if (savedTodos) {
-      // console.log("Загруженные todos:", savedTodos);
       setTodos(savedTodos);
     }
     if (savedDoneTodos) {
-      // console.log("Загруженные doneTodos:", savedDoneTodos);
       setDoneTodos(savedDoneTodos);
     }
   }, []);
 
   useEffect(() => {
-    // console.log("Сохранение todos:", todos);
     localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos]);
 
   useEffect(() => {
-    // console.log("Сохранение doneTodos:", doneTodos);
     localStorage.setItem("doneTodos", JSON.stringify(doneTodos));
   }, [doneTodos]);
 
@@ -77,43 +73,50 @@ function App() {
 
   const groupedItems = groupByDate(doneTodos);
 
-  console.log("groupedItems " + groupedItems);
-  // console.log("doneTodos " + doneTodos);
   return (
-    <div className="App">
-      <input
-        value={newTodo}
-        onChange={(e) => setNewTodo(e.target.value)}
-        placeholder="Add a todo"
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            addTodo(e.target.value);
-            setNewTodo("");
-          }
-        }}
-      />
-      <button onClick={addTodo}>Add</button>
-      <br />
-      {todos.map((todo, index) => {
-        return (
-          <TodoItem
-            key={index}
-            name={todo}
-            markAsDoneHandler={() => markAsDone(index)}
-            removeHandler={() => remove(index)}
+    <>
+      <h1>To-Do List</h1>
+      <div className="App">
+        <div className="form">
+          <input
+            type="text"
+            value={newTodo}
+            onChange={(e) => setNewTodo(e.target.value)}
+            placeholder="Add a todo"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                addTodo(e.target.value);
+                setNewTodo("");
+              }
+            }}
           />
-        );
-      })}
-      {doneTodos.length > 0 && <p>Completed</p>}
-      <GroupedItems
-        groupedItems={groupedItems}
-        removeHandler={removeCompleted}
-      />
-      <br />
-      {doneTodos.length > 0 && (
-        <button onClick={removeAllCompleted}>Удалить все выполненные</button>
-      )}
-    </div>
+          <button className="add" onClick={addTodo}>
+            Add
+          </button>
+        </div>
+        {todos.map((todo, index) => {
+          return (
+            <TodoItem
+              key={index}
+              name={todo}
+              markAsDoneHandler={() => markAsDone(index)}
+              removeHandler={() => remove(index)}
+            />
+          );
+        })}
+        {doneTodos.length > 0 && <h2>Completed</h2>}
+        <GroupedItems
+          groupedItems={groupedItems}
+          removeHandler={removeCompleted}
+        />
+        <br />
+        {doneTodos.length > 0 && (
+          <button className="remove-all" onClick={removeAllCompleted}>
+            Удалить все выполненные
+          </button>
+        )}
+      </div>
+    </>
   );
 }
 

@@ -2,9 +2,9 @@ import "./TodoItem.css";
 
 export default function DoneTodoItem({ todo, removeHandler }) {
   return (
-    <>
-      <p>Todo Item: {todo.name}</p>
+    <div className="todo-item completed">
+      <span>{todo.name}</span>
       {removeHandler && <a onClick={removeHandler}>Remove</a>}
-    </>
+    </div>
   );
 }
