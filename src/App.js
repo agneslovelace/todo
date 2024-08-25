@@ -27,14 +27,17 @@ function App() {
     setTodos((curr) => [...curr, newTodo]);
   }, []);
 
-  const markAsDone = useCallback((index) => {
-    const [todo] = todos.splice(index, 1);
-    setTodos([...todos]);
-    setDoneTodos((curr) => [
-      ...curr,
-      { name: todo, dateCompleted: formatDate(new Date()) },
-    ]);
-  }, [todos]);
+  const markAsDone = useCallback(
+    (index) => {
+      const [todo] = todos.splice(index, 1);
+      setTodos([...todos]);
+      setDoneTodos((curr) => [
+        ...curr,
+        { name: todo, dateCompleted: formatDate(new Date()) },
+      ]);
+    },
+    [todos]
+  );
 
   const removeTodo = useCallback((index, isCompleted = false) => {
     if (isCompleted) {
@@ -61,7 +64,13 @@ function App() {
       <h1>To-Do List</h1>
       <div className="App">
         <TodoForm addTodo={addTodo} />
-        <TodoList todos={todos} markAsDone={markAsDone} removeTodo={removeTodo} />
+        <div data-testid="todo-list-container">
+          <TodoList
+            todos={todos}
+            markAsDone={markAsDone}
+            removeTodo={removeTodo}
+          />
+        </div>
         <CompletedTodos
           doneTodos={doneTodos}
           removeCompleted={(index) => removeTodo(index, true)}
