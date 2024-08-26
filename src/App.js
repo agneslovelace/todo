@@ -5,15 +5,18 @@ import TodoList from "./components/TodoList";
 import CompletedTodos from "./components/CompletedTodos";
 
 function App() {
-  const [todos, setTodos] = useState([]);
-  const [doneTodos, setDoneTodos] = useState([]);
+  const initializeTodos = () => {
+    const savedTodos = JSON.parse(localStorage.getItem("todos"));
+    return savedTodos || [];
+  };
 
-  useEffect(() => {
-    const savedTodos = JSON.parse(localStorage.getItem("todos")) || [];
-    const savedDoneTodos = JSON.parse(localStorage.getItem("doneTodos")) || [];
-    setTodos(savedTodos);
-    setDoneTodos(savedDoneTodos);
-  }, []);
+  const initializeDoneTodos = () => {
+    const savedDoneTodos = JSON.parse(localStorage.getItem("doneTodos"));
+    return savedDoneTodos || [];
+  };
+
+  const [todos, setTodos] = useState(initializeTodos);
+  const [doneTodos, setDoneTodos] = useState(initializeDoneTodos);
 
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -53,10 +56,9 @@ function App() {
 
   const formatDate = useCallback((date) => {
     const d = new Date(date);
-    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const month = date.toLocaleString("default", { month: "short" });
     const day = String(d.getDate()).padStart(2, "0");
-    const year = d.getFullYear();
-    return `${year}-${month}-${day}`;
+    return `${day}, ${month}`;
   }, []);
 
   return (
